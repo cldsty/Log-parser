@@ -1,0 +1,354 @@
+{
+  "info": {
+    "_postman_id": "9e1b7b85-7f12-4d2a-9d72-log-parser-api",
+    "name": "Log Parser API",
+    "description": "Collection for checking the Log Parser service: health checks, archive parsing, logs, topology, nodes and ports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "archive_path",
+      "value": "/app/data/log.zip"
+    },
+    {
+      "key": "second_archive_path",
+      "value": "/app/data/log2.zip"
+    },
+    {
+      "key": "log_id",
+      "value": "1"
+    },
+    {
+      "key": "node_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET healthz",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/healthz",
+              "host": ["{{base_url}}"],
+              "path": ["healthz"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('service is ok', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET readyz",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/readyz",
+              "host": ["{{base_url}}"],
+              "path": ["readyz"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('service is ready', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.eql('ready');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Logs",
+      "item": [
+        {
+          "name": "POST parse archive",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"path\": \"{{archive_path}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/parse/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "parse", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('response has parsed log_id', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('log_id');",
+                  "  pm.expect(body.status).to.eql('parsed');",
+                  "  pm.collectionVariables.set('log_id', String(body.log_id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST parse second archive",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"path\": \"{{second_archive_path}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/parse/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "parse", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('response has parsed log_id', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('log_id');",
+                  "  pm.expect(body.status).to.eql('parsed');",
+                  "  pm.collectionVariables.set('log_id', String(body.log_id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/logs",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "logs"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('response has logs array', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.logs).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET log by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/log/{{log_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "log", "{{log_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('response has expected log id', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(String(body.ID)).to.eql(pm.collectionVariables.get('log_id'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Topology",
+      "item": [
+        {
+          "name": "GET topology by log id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/topology/{{log_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "topology", "{{log_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('topology has nodes, ports and edges', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.Nodes).to.be.an('array');",
+                  "  pm.expect(body.Ports).to.be.an('array');",
+                  "  pm.expect(body.Edges).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('save first node_id for node requests', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (body.Nodes.length > 0) {",
+                  "    pm.collectionVariables.set('node_id', String(body.Nodes[0].NodeID));",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nodes and Ports",
+      "item": [
+        {
+          "name": "GET node by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/node/{{node_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "node", "{{node_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('node has id and guid', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('ID');",
+                  "  pm.expect(body).to.have.property('NodeGUID');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET ports by node id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/port/{{node_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "port", "{{node_id}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('response has ports array', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.ports).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
