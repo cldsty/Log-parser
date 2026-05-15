@@ -1,0 +1,13 @@
+﻿
+.git
+.idea
+
+data/*
+!data/.gitkeep
+
+examples
+excel_tables
+
+*.exe
+*.test
+coverage.out
